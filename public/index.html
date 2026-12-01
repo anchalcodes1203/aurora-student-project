@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurora — Student Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="brand"><div class="brand-mark">🎓</div><div class="brand-name">Aurora</div></div>
+    <p class="tag" id="authTag">Welcome back! Sign in to continue.</p>
+
+    <!-- sign in / sign up -->
+    <div id="view-auth">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabSignin" onclick="setAuthMode('signin')">Sign in</button>
+        <button class="auth-tab" id="tabSignup" onclick="setAuthMode('signup')">Sign up</button>
+      </div>
+
+      <div id="signupTop" style="display:none;">
+        <div class="field">
+          <label>I am a</label>
+          <div class="type-pick">
+            <button type="button" class="type-btn active" id="typeCollege" onclick="setAccountType('college')"><span>🎓</span>College student</button>
+            <button type="button" class="type-btn" id="typeSchool" onclick="setAccountType('school')"><span>🎒</span>School student</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field"><label>Name</label><input id="loginName" type="text" placeholder="e.g. Riya Sharma" autocomplete="username"></div>
+      <div class="field"><label>Passcode</label><input id="loginPass" type="password" placeholder="At least 6 characters" autocomplete="current-password"></div>
+      <div class="field" id="confirmField" style="display:none;"><label>Confirm passcode</label><input id="loginPass2" type="password" placeholder="Type it again" autocomplete="new-password"></div>
+      <div class="field" id="phoneField" style="display:none;"><label>Mobile number (used to reset your passcode)</label><input id="loginPhone" type="text" inputmode="tel" placeholder="e.g. 98765 43210" autocomplete="tel"></div>
+
+      <div id="schoolFields" style="display:none;">
+        <div class="field">
+          <label>Your class</label>
+          <select id="schoolGrade">
+            <option value="">Choose class…</option>
+            <option value="1">Class 1</option><option value="2">Class 2</option><option value="3">Class 3</option>
+            <option value="4">Class 4</option><option value="5">Class 5</option><option value="6">Class 6</option>
+            <option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option>
+            <option value="10">Class 10</option><option value="11">Class 11</option><option value="12">Class 12</option>
+          </select>
+        </div>
+        <div class="field"><label>School name (optional)</label><input id="schoolName" type="text" placeholder="e.g. St. Xavier's School"></div>
+        <label class="check-row"><input type="checkbox" id="parentOk"><span>My parent or guardian knows I'm creating this account.</span></label>
+      </div>
+
+      <div id="login-info"></div>
+      <div id="login-error"></div>
+      <div class="forgot-row" id="forgotRow"><button type="button" class="link-btn" onclick="showAuthView('forgot1')">Forgot passcode?</button></div>
+      <button class="btn-primary" id="authBtn" onclick="handleAuth()">Sign in</button>
+      <p class="switch-line" id="switchLine">Your data is saved to your account, so you can log in from any device.</p>
+    </div>
+
+    <!-- forgot passcode: step 1 -->
+    <div id="view-forgot1" style="display:none;">
+      <div class="field"><label>Mobile number you signed up with</label><input id="fpPhone" type="text" inputmode="tel" placeholder="e.g. 98765 43210"></div>
+      <div id="fp-info" class="ok-text"></div>
+      <div id="fp-error" class="err-text"></div>
+      <button class="btn-primary" onclick="sendResetCode()">Send code</button>
+      <p class="switch-line"><button type="button" class="link-btn" onclick="showAuthView('auth')">← Back to sign in</button></p>
+    </div>
+
+    <!-- forgot passcode: step 2 -->
+    <div id="view-forgot2" style="display:none;">
+      <div class="field"><label>6-digit code</label><input id="frCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"></div>
+      <div class="field"><label>New passcode</label><input id="frPass" type="password" placeholder="At least 6 characters" autocomplete="new-password"></div>
+      <div class="field"><label>Confirm new passcode</label><input id="frPass2" type="password" placeholder="Type it again" autocomplete="new-password"></div>
+      <div id="fr-info" class="ok-text"></div>
+      <div id="fr-error" class="err-text"></div>
+      <button class="btn-primary" onclick="doReset()">Reset passcode</button>
+      <p class="switch-line">
+        <button type="button" class="link-btn" onclick="resendResetCode()">Send a new code</button> ·
+        <button type="button" class="link-btn" onclick="showAuthView('auth')">Back to sign in</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">🎓</div><div class="brand-name">Aurora</div></div>
+    <div class="user-chip" id="userChip"></div>
+    <ul class="navlist" id="navlist"></ul>
+    <button class="logout" onclick="logout()">Log out</button>
+<button class="logout" onclick="resetData()">Reset my data</button>
+  </nav>
+
+  <main class="main">
+
+    <section class="panel" id="panel-dashboard">
+      <div class="hero-card">
+        <div class="quote" id="quoteText"></div>
+        <div class="quote-sub" id="greetLine"></div>
+        <div class="alert-strip" id="examAlert"></div>
+        <div class="alert-strip" id="assignAlert"></div>
+        <div class="alert-strip holiday" id="holidayAlert"></div>
+      </div>
+      <div class="grid">
+        <div class="stat-card"><div class="num" id="statTasks">0</div><div class="lbl" id="lblTasks">Tasks pending</div></div>
+        <div class="stat-card"><div class="num" id="statDone">0</div><div class="lbl">Completed this week</div></div>
+        <div class="stat-card"><div class="num" id="statFiles">0</div><div class="lbl" id="lblFiles">Files stored</div></div>
+        <div class="stat-card"><div class="num" id="statAtt">—</div><div class="lbl">Overall attendance</div></div>
+      </div>
+      <h3 style="margin-bottom:10px;" id="nextExamTitle">Next exam</h3>
+      <div class="card" id="nextExamCard">No exams added yet — add your routine in Exam Routine.</div>
+    </section>
+
+    <section class="panel" id="panel-credentials"><div id="credentialsPanelWrap"></div></section>
+
+    <section class="panel" id="panel-timetable">
+      <h2 class="section-title">🗓️ Timetable</h2>
+      <p class="section-desc">Your weekly class timetable.</p>
+      <div class="card">
+        <div class="upload-row">
+          <input type="file" id="file-timetable">
+          <button class="btn-mini" onclick="uploadFile('timetable')">Upload</button>
+        </div>
+        <ul class="file-list" id="list-timetable"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-examroutine">
+      <h2 class="section-title">📅 Exam Routine</h2>
+      <p class="section-desc">Upload the full semester routine for reference, then log each exam below. Your Sem 5 schedule for your own branch is pulled out automatically underneath.</p>
+      <div class="card">
+        <div class="upload-row">
+          <input type="file" id="file-examroutine">
+          <button class="btn-mini" onclick="uploadFile('examroutine')">Upload full routine</button>
+        </div>
+        <ul class="file-list" id="list-examroutine"></ul>
+      </div>
+      <div class="card">
+        <b>Your branch</b>
+        <div class="upload-row" style="margin-top:10px;">
+          <input type="text" id="myBranchInput" placeholder="e.g. CSE, ECE, Mechanical" style="flex:1;min-width:160px;">
+          <button class="btn-mini" onclick="saveMyBranch()">Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <b>Add an exam to the routine</b>
+        <div class="upload-row" style="margin-top:10px;">
+          <input type="text" id="erSubject" placeholder="Subject" style="flex:1;min-width:140px;">
+          <input type="date" id="erDate">
+          <input type="time" id="erTime">
+        </div>
+        <div class="upload-row">
+          <input type="number" id="erSem" placeholder="Semester" min="1" max="8" style="width:110px;">
+          <input type="text" id="erBranch" placeholder="Branch (e.g. CSE)" style="flex:1;min-width:140px;">
+          <button class="btn-mini" onclick="addExamEntry()">Add</button>
+        </div>
+      </div>
+      <h3 style="margin-bottom:10px;">Your Sem 5 schedule</h3>
+      <div id="sem5ExamWrap"></div>
+      <h3 style="margin:22px 0 10px;">All entries</h3>
+      <div class="card"><ul class="file-list" id="allExamList"></ul></div>
+    </section>
+
+    <section class="panel" id="panel-papers">
+      <h2 class="section-title">📄 Previous Papers</h2>
+      <p class="section-desc">Add a subject, then upload its papers and log questions that keep repeating.</p>
+      <div class="card">
+        <div class="upload-row">
+          <input type="text" id="paperSubjectInput" placeholder="Subject name" style="flex:1;min-width:160px;">
+          <button class="btn-mini" onclick="addPaperSubject()">Add subject</button>
+        </div>
+      </div>
+      <div id="paperSubjectsWrap"></div>
+    </section>
+
+    <section class="panel" id="panel-assignments">
+      <h2 class="section-title">📁 Assignments</h2>
+      <p class="section-desc">Add a subject, then add assignments one by one with a deadline. Marking one done updates your to-do list too.</p>
+      <div class="card">
+        <div class="upload-row">
+          <input type="text" id="assignSubjectInput" placeholder="Subject name" style="flex:1;min-width:160px;">
+          <button class="btn-mini" onclick="addAssignSubject()">Add subject</button>
+        </div>
+      </div>
+      <div id="assignSubjectsWrap"></div>
+    </section>
+
+    <section class="panel" id="panel-selfroutine">
+      <h2 class="section-title">⏱️ Self Routine</h2>
+      <p class="section-desc">Your personal weekly study timetable — auto-generated, with room to edit any slot by hand.</p>
+      <div class="card">
+        <div class="upload-row">
+          <button class="btn-mini" onclick="autoGenerateRoutine()">Auto-generate</button>
+          <button class="btn-mini" id="editRoutineBtn" onclick="toggleRoutineEdit()">Edit slots</button>
+        </div>
+        <div style="overflow-x:auto;"><table class="att-table" id="selfRoutineTable"></table></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-done">
+      <h2 class="section-title">☑️ Done</h2>
+      <p class="section-desc">Everything you've already ticked off.</p>
+      <div class="card"><ul class="task-list" id="doneList"></ul></div>
+    </section>
+
+    <section class="panel" id="panel-todo">
+      <h2 class="section-title">✅ To-do</h2>
+      <p class="section-desc">Add what needs doing. Assignments you add also show up here automatically. Tick it off and it moves to Done.</p>
+      <div class="card">
+        <div class="todo-row"><input type="text" id="todoInput" placeholder="e.g. Finish physics assignment ch.4"><button class="btn-mini" onclick="addTodo()">Add</button></div>
+        <ul class="task-list" id="todoList"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-attendance">
+      <h2 class="section-title">📊 Attendance</h2>
+      <p class="section-desc">Set your term dates and subjects once. After class, tap a day's cell: once for Present, again for Absent, again to clear.</p>
+      <div class="card">
+        <div class="upload-row">
+          <input type="date" id="attStart">
+          <input type="date" id="attEnd">
+          <input type="text" id="attSubjects" placeholder="Subjects, comma separated" style="flex:1;min-width:180px;">
+          <button class="btn-mini" onclick="genAttendance()">Generate table</button>
+        </div>
+      </div>
+      <div id="attSummary" class="grid"></div>
+      <div id="attTableWrap"></div>
+    </section>
+
+    <section class="panel" id="panel-placement">
+      <h2 class="section-title">🏢 Placement Prep</h2>
+      <p class="section-desc">Practice aptitude questions in the style of common placement drives, company by company.</p>
+      <div class="tab-row" id="companyTabs"></div>
+      <button class="btn-mini" onclick="startPlacement()">Start Test</button>
+      <div class="card" id="placeArea" style="display:none;margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><b>Time</b><span id="placeTimer" style="font-weight:800;">00:00</span></div>
+      </div>
+      <div id="placeQuestions"></div>
+      <div id="placeResult"></div>
+      <button class="btn-mini" id="placeSubmitBtn" style="display:none;margin-top:10px;" onclick="submitQuiz('place')">Submit test</button>
+    </section>
+
+    <section class="panel" id="panel-ai">
+      <h2 class="section-title">🤖 AI doubt help</h2>
+      <p class="section-desc">These tools live on their own sites, so they open in a new tab — jot your doubt below first if it helps you think it through.</p>
+      <div class="ai-grid" id="aiTiles">
+        <a class="ai-tile" href="https://chat.openai.com" target="_blank"><div class="dot" style="background:#10a37f;"></div><b>ChatGPT</b><small>chat.openai.com</small></a>
+        <a class="ai-tile" href="https://gemini.google.com" target="_blank"><div class="dot" style="background:#4285f4;"></div><b>Gemini</b><small>gemini.google.com</small></a>
+        <a class="ai-tile" href="https://claude.ai" target="_blank"><div class="dot" style="background:#da7756;"></div><b>Claude</b><small>claude.ai</small></a>
+      </div>
+      <div class="card">
+        <label style="font-size:13.5px;color:var(--muted);display:block;margin-bottom:8px;">Scratch your doubt down (saved on this device only)</label>
+        <textarea id="doubtBox" placeholder="Type the question you want to ask..."></textarea>
+        <button class="btn-mini" style="margin-top:10px;" onclick="saveDoubt()">Save note</button>
+        <ul class="file-list" id="doubtList" style="margin-top:14px;"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-yt">
+      <h2 class="section-title">▶️ YouTube learning</h2>
+      <p class="section-desc">Paste a video link to watch it here — it's saved to your history below.</p>
+      <div class="yt-form"><input type="text" id="ytInput" placeholder="Paste YouTube link or video ID"><button class="btn-mini" onclick="loadYt()">Play</button></div>
+      <div class="yt-embed" id="ytEmbedWrap" style="display:none;"><iframe id="ytFrame" src="" allowfullscreen></iframe></div>
+      <h3 style="margin-bottom:10px;">History</h3>
+      <div class="hist-grid" id="ytHistory"></div>
+    </section>
+
+    <!-- ===== school-student panels ===== -->
+    <section class="panel" id="panel-tests">
+      <h2 class="section-title">📝 Tests &amp; Exams</h2>
+      <p class="section-desc">Note down every unit test and exam so nothing sneaks up on you.</p>
+      <div class="card">
+        <div class="upload-row">
+          <input type="text" id="stSubject" placeholder="Subject" style="flex:1;min-width:130px;">
+          <input type="date" id="stDate">
+          <input type="text" id="stTopic" placeholder="Chapters / topics" style="flex:1;min-width:160px;">
+          <button class="btn-mini" onclick="addSchoolTest()">Add</button>
+        </div>
+      </div>
+      <div class="card"><ul class="file-list" id="schoolTestList"></ul></div>
+    </section>
+
+    <section class="panel" id="panel-goals">
+      <h2 class="section-title">🔥 Daily Goals</h2>
+      <p class="section-desc">Set a few small goals for today. Finish them all to keep your streak alive!</p>
+      <div class="grid">
+        <div class="stat-card"><div class="num" id="goalStreak">0</div><div class="lbl">Day streak 🔥</div></div>
+        <div class="stat-card"><div class="num" id="goalBest">0</div><div class="lbl">Best streak</div></div>
+        <div class="stat-card"><div class="num" id="goalToday">0/0</div><div class="lbl">Goals done today</div></div>
+      </div>
+      <div class="card">
+        <div class="todo-row"><input type="text" id="goalInput" placeholder="e.g. Read 2 pages of English"><button class="btn-mini" onclick="addGoal()">Add</button></div>
+        <ul class="task-list" id="goalList"></ul>
+      </div>
+      <div class="card"><b>Last 7 days</b><div class="week-dots" id="weekDots"></div></div>
+    </section>
+
+    <section class="panel" id="panel-quiz">
+      <h2 class="section-title">🧠 Quiz Zone</h2>
+      <p class="section-desc" id="quizDesc">Quick practice quizzes for your class.</p>
+      <div class="tab-row" id="quizTabs"></div>
+      <button class="btn-mini" onclick="startSchoolQuiz()">Start quiz</button>
+      <div class="card" id="sqArea" style="display:none;margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><b>Time</b><span id="sqTimer" style="font-weight:800;">00:00</span></div>
+      </div>
+      <div id="sqQuestions"></div>
+      <div id="sqResult"></div>
+      <button class="btn-mini" id="sqSubmitBtn" style="display:none;margin-top:10px;" onclick="submitQuiz('sq')">Submit quiz</button>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
