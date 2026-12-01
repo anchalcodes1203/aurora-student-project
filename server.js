@@ -568,12 +568,14 @@ app.post('/api/reset', forgotLimiter, async (req, res) => {
 /* STUDENT SESSION AND DATA */
 
 app.post('/api/logout', (req, res) => {
-  res.clearCookie(COOKIE);
-  res.json({ ok: true });
-});
+  res.clearCookie(COOKIE, {
+    httpOnly: true,
+    sameSite: 'none',
+    secure: true,
+    path: '/'
+  });
 
-app.get('/api/me', requireAuth, (req, res) => {
-  res.json(publicUser(req.user));
+  res.json({ ok: true });
 });
 
 app.get('/api/data', requireAuth, (req, res) => {
