@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurora Admin Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f1ff;
+      color: #25224a;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: white;
+      width: 100%;
+      max-width: 390px;
+      padding: 35px;
+      border-radius: 18px;
+      box-shadow: 0 10px 35px rgba(30, 27, 75, .1);
+    }
+
+    .logo {
+      color: #4f46e5;
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 9px;
+      margin: 10px 0;
+      font-size: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 9px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .primary {
+      background: #4f46e5;
+      color: white;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .error {
+      color: #e11d48;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #1e1b4b;
+      color: white;
+      padding: 25px 16px;
+      flex-shrink: 0;
+    }
+
+    .sidebar h2 {
+      margin: 5px 10px 30px;
+      font-size: 23px;
+    }
+
+    .nav-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      color: #ddd;
+      background: transparent;
+      margin: 7px 0;
+      padding: 13px;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: #4f46e5;
+      color: white;
+    }
+
+    .logout {
+      background: #e11d48;
+      color: white;
+      width: 100%;
+      margin-top: 35px;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .topbar h1 {
+      font-size: 27px;
+    }
+
+    .muted {
+      color: #777;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 14px;
+      box-shadow: 0 3px 15px rgba(30, 27, 75, .05);
+    }
+
+    .card p {
+      color: #777;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      font-size: 27px;
+      color: #312e81;
+    }
+
+    .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .panel h2 {
+      font-size: 19px;
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    th, td {
+      padding: 13px 10px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+
+    th {
+      color: #777;
+      background: #faf9ff;
+    }
+
+    .search {
+      max-width: 350px;
+      margin: 0 0 15px;
+    }
+
+    .activity-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    .activity-item small {
+      display: block;
+      color: #888;
+      margin-top: 5px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .notice {
+      background: #fff7e6;
+      border: 1px solid #f4d89b;
+      padding: 14px;
+      border-radius: 10px;
+      color: #765414;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .day-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    @media (max-width: 900px) {
+      .cards {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+      }
+    }
+
+    @media (max-width: 650px) {
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      .sidebar h2 {
+        margin-bottom: 15px;
+      }
+
+      .main {
+        padding: 18px;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .topbar h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ADMIN LOGIN -->
+
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="logo">Aurora</div>
+      <p class="subtitle">Admin Dashboard Login</p>
+
+      <form id="loginForm">
+        <input
+          type="password"
+          id="adminPassword"
+          placeholder="Enter admin password"
+          required
+        >
+
+        <button class="primary" type="submit" id="loginButton">
+          Login to Dashboard
+        </button>
+
+        <p id="loginError" class="error"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+
+  <div id="dashboard" class="layout hidden">
+
+    <aside class="sidebar">
+      <h2>Aurora Admin</h2>
+
+      <button class="nav-btn active" data-section="overview">
+        Overview
+      </button>
+
+      <button class="nav-btn" data-section="students">
+        Students
+      </button>
+
+      <button class="nav-btn" data-section="activity">
+        Recent Signups
+      </button>
+
+      <button class="logout" id="logoutButton">
+        Logout
+      </button>
+    </aside>
+
+    <main class="main">
+
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Overview</h1>
+          <p class="muted">Aurora Student Hub administration</p>
+        </div>
+
+        <button class="primary" style="width:auto" id="refreshButton">
+          Refresh
+        </button>
+      </div>
+
+      <div class="notice">
+        Dashboard statistics are based on information currently saved in
+        your Aurora database. Login counts, website visits, downloads and
+        feature usage are not currently tracked.
+      </div>
+
+      <!-- OVERVIEW -->
+
+      <section id="overview" class="section active">
+
+        <div class="cards">
+          <div class="card">
+            <p>Total Students</p>
+            <h2 id="totalUsers">0</h2>
+          </div>
+
+          <div class="card">
+            <p>College Students</p>
+            <h2 id="collegeUsers">0</h2>
+          </div>
+
+          <div class="card">
+            <p>School Students</p>
+            <h2 id="schoolUsers">0</h2>
+          </div>
+
+          <div class="card">
+            <p>New Signups (7 days)</p>
+            <h2 id="registrations">0</h2>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <p>Stored User Data</p>
+            <h2 id="storageUsed">0 KB</h2>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Signups in the Last 7 Days</h2>
+          <div id="signupChart"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Latest Registrations</h2>
+          <div id="recentActivity">Loading...</div>
+        </div>
+
+      </section>
+
+      <!-- STUDENTS -->
+
+      <section id="students" class="section">
+        <div class="panel">
+          <h2>Registered Students</h2>
+
+          <input
+            type="text"
+            id="studentSearch"
+            class="search"
+            placeholder="Search by student name or phone..."
+          >
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Account Type</th>
+                <th>Class</th>
+                <th>School</th>
+                <th>Phone</th>
+                <th>Registration Date</th>
+              </tr>
+            </thead>
+
+            <tbody id="studentTable">
+              <tr>
+                <td colspan="7">Loading students...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RECENT ACTIVITY -->
+
+      <section id="activity" class="section">
+        <div class="panel">
+          <h2>Recent Registrations</h2>
+          <div id="activityList">Loading...</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

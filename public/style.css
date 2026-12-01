@@ -1,3 +1,4 @@
+
 :root{
   --ink:#1E1B4B; --navy:#312E81; --slate:#4F46E5; --paper:#F3F1FF; --card:#fff;
   --amber:#FBBF24; --amber-d:#D97706; --green:#16A34A; --red:#E11D48; --line:#E5E1F7;
@@ -201,3 +202,91 @@ textarea#doubtBox{width:100%;min-height:90px;resize:vertical;}
 .week-dot.full .dot{background:rgba(22,163,74,.16);}
 .week-dot.part .dot{background:rgba(249,115,22,.16);}
 #panel-tests{--accent:#E11D48;} #panel-goals{--accent:#F97316;} #panel-quiz{--accent:#0EA5E9;}
+
+/* ---------- Aurora: necessary usability improvements ---------- */
+
+/* Mobile-friendly form controls */
+input[type="tel"],
+input[type="email"] {
+  background:#FAF9FF;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  padding:11px 14px;
+  outline:none;
+  width:100%;
+  transition:border .15s, box-shadow .15s, background .15s;
+}
+
+input[type="tel"]:focus,
+input[type="email"]:focus {
+  border-color:var(--accent);
+  background:#fff;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+
+/* Button feedback */
+button:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+/* Prevent long content from breaking mobile layout */
+.card,
+.subject-block,
+.stat-card {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+/* Better mobile touch experience */
+button,
+.att-cell,
+.chk {
+  touch-action:manipulation;
+}
+
+/* Loading state for backend requests */
+.btn-primary.loading,
+.btn-mini.loading {
+  opacity:.7;
+  pointer-events:none;
+  cursor:wait;
+}
+
+/* Hide empty authentication messages */
+#login-error:empty,
+#login-info:empty {
+  display:none;
+}
+
+/* Improve small-screen login layout */
+@media (max-width:480px) {
+  .login-box {
+    padding:28px 20px;
+    border-radius:20px;
+  }
+
+  .grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .stat-card {
+    padding:15px;
+  }
+
+  .stat-card .num {
+    font-size:26px;
+  }
+
+  .todo-row,
+  .yt-form {
+    flex-wrap:wrap;
+  }
+
+  .todo-row input,
+  .yt-form input {
+    min-width:0;
+    width:100%;
+  }
+}
