@@ -4,6 +4,7 @@ require('dotenv').config();
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
+const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const cookieParser = require('cookie-parser');
@@ -213,7 +214,11 @@ async function sendSms(to, body) {
 /* EXPRESS APP */
 
 const app = express();
-
+// Allow Netlify frontend to communicate with Render backend
+app.use(cors({
+  origin: 'https://acadova-student-hub.netlify.app',
+  credentials: true
+}));
 if (PROD) {
   app.set('trust proxy', 1);
 }
@@ -227,7 +232,10 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", 'data:'],
       frameSrc: ['https://www.youtube.com'],
-      connectSrc: ["'self'"],
+      connectSrc: [
+        "'self'",
+        'https://aurora-student-project.onrender.com'
+      ],
       upgradeInsecureRequests: null
     }
   }
@@ -280,14 +288,10 @@ function requireAuth(req, res, next) {
 function setSession(req, res, uid) {
   const token = jwt.sign({ uid }, SECRET, { expiresIn: '30d' });
 
-  const secure = process.env.COOKIE_SECURE
-    ? process.env.COOKIE_SECURE === 'true'
-    : (PROD && req.secure);
-
   res.cookie(COOKIE, token, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure,
+    sameSite: 'none',
+    secure: true,
     maxAge: 30 * 24 * 3600 * 1000
   });
 }
