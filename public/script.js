@@ -33,21 +33,26 @@ const localDate = (date = new Date()) => {
 const isSchool = () =>
   !!currentUser && currentUser.accountType === 'school';
 
+
+const API_BASE = 'https://aurora-student-project.onrender.com';
+
 async function api(method, url, body) {
   let response;
 
   try {
-    response = await fetch(url, {
+    response = await fetch(`${API_BASE}${url}`, {
       method,
-      credentials: 'same-origin',
+      credentials: 'include',
       headers: body !== undefined
         ? { 'Content-Type': 'application/json' }
         : {},
-      body: body !== undefined ? JSON.stringify(body) : undefined
+      body: body !== undefined
+        ? JSON.stringify(body)
+        : undefined
     });
   } catch (error) {
     throw new Error(
-      'Cannot reach the server. Run npm start and open http://localhost:3000.'
+      'Cannot connect to the server. Please try again.'
     );
   }
 
@@ -60,11 +65,14 @@ async function api(method, url, body) {
   }
 
   if (!response.ok) {
-    throw new Error(data.error || `Server error: ${response.status}`);
+    throw new Error(
+      data.error || `Server error: ${response.status}`
+    );
   }
 
   return data;
 }
+
 
 /* ---------- SAVE QUEUE ---------- */
 
