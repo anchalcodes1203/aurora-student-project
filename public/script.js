@@ -34,7 +34,10 @@ const isSchool = () =>
   !!currentUser && currentUser.accountType === 'school';
 
 
-const API_BASE = 'https://aurora-student-project.onrender.com';
+// The Netlify site talks to Render; everywhere else uses the same server.
+const API_BASE = location.hostname.endsWith('netlify.app')
+  ? 'https://aurora-student-project.onrender.com'
+  : '';
 
 async function api(method, url, body) {
   let response;
@@ -149,7 +152,7 @@ async function migrateLocal() {
 /* ---------- AUTHENTICATION ---------- */
 
 let authMode = 'signin';
-let accountType = 'college';
+let accountType = '';
 let authView = 'auth';
 let resetPhone = '';
 
@@ -186,9 +189,6 @@ function setAuthMode(mode) {
 
 function setAccountType(type) {
   accountType = type;
-
-  $('typeCollege').classList.toggle('active', type === 'college');
-  $('typeSchool').classList.toggle('active', type === 'school');
 
   refreshAuthForm();
 }
@@ -235,6 +235,11 @@ async function handleAuth() {
   if (authMode === 'signup') {
     if (pass !== $('loginPass2').value) {
       errorBox.textContent = 'The two passcodes do not match.';
+      return;
+    }
+
+    if (!accountType) {
+      errorBox.textContent = 'Choose who you are from the list.';
       return;
     }
 
@@ -409,7 +414,7 @@ const navMain = [
   { id: 'todo', label: 'To-do', icon: '✅' },
   { id: 'attendance', label: 'Attendance', icon: '📊' },
   { id: 'placement', label: 'Placement Prep', icon: '🏢' },
-  { id: 'ai', label: 'AI Help', icon: '🤖' },
+  { id: 'ai', label: 'Aurora Bot', icon: '🤖' },
   { id: 'yt', label: 'YouTube', icon: '▶️' }
 ];
 
@@ -426,7 +431,7 @@ const navSchool = [
   { id: 'attendance', label: 'Attendance', icon: '📊' },
   { id: 'quiz', label: 'Quiz Zone', icon: '🧠' },
   { id: 'credentials', label: 'Documents', icon: '🪪' },
-  { id: 'ai', label: 'Doubt Book', icon: '💡' },
+  { id: 'ai', label: 'Aurora Bot', icon: '🤖' },
   { id: 'yt', label: 'YouTube', icon: '▶️' }
 ];
 
@@ -434,7 +439,7 @@ function buildNav() {
   const nav = $('navlist');
   if (!nav) return;
 
-  nav.innerHTML = (isSchool() ? navSchool : navMain)
+  nav.innerHTML = (isSchool() ? navSchool : isStudent() ? navMain : professionNav())
     .map(item => `
       <li>
         <button data-p="${item.id}" onclick="showPanel('${item.id}')">
@@ -1586,6 +1591,21 @@ let selfRoutineEditMode = false;
 function autoGenerateRoutine() {
   if (isSchool()) return autoGenerateSchoolRoutine();
 
+  if (!isStudent()) {
+    const cells = {};
+
+    SELF_DAYS.forEach((day, dayIndex) => {
+      SELF_SLOTS.forEach((slot, i) => {
+        const work = dayIndex === 6 && i > 0 && i < 6 && i !== 3;
+        cells[day + '|' + slot] = work ? 'Rest / family' : profile().routine[i];
+      });
+    });
+
+    save('selfRoutine', { cells });
+    renderSelfRoutine();
+    return;
+  }
+
   const cells = {};
 
   SELF_DAYS.forEach((day, dayIndex) => {
@@ -1663,51 +1683,6 @@ function renderSelfRoutine() {
 
   html += '</tbody>';
   table.innerHTML = html;
-}
-
-/* ---------- AI DOUBT NOTES ---------- */
-
-function saveDoubt() {
-  const box = $('doubtBox');
-  const text = box.value.trim();
-
-  if (!text) return;
-
-  const notes = load('doubts', []);
-
-  notes.unshift({
-    txt: text,
-    ts: new Date().toLocaleString()
-  });
-
-  save('doubts', notes);
-  box.value = '';
-
-  renderDoubts();
-}
-
-function delDoubt(index) {
-  const notes = load('doubts', []);
-  notes.splice(index, 1);
-
-  save('doubts', notes);
-  renderDoubts();
-}
-
-function renderDoubts() {
-  const list = $('doubtList');
-  if (!list) return;
-
-  const notes = load('doubts', []);
-
-  list.innerHTML = notes.length
-    ? notes.map((note, index) => `
-        <li>
-          <span style="flex:1;">${esc(note.txt)}</span>
-          <button class="del" onclick="delDoubt(${index})">Remove</button>
-        </li>
-      `).join('')
-    : '';
 }
 
 /* ---------- YOUTUBE ---------- */
@@ -1996,7 +1971,7 @@ function refreshDashboard() {
   });
 
   if ($('statFiles')) {
-    $('statFiles').textContent = isSchool()
+    $('statFiles').textContent = isSchool() || !isStudent()
       ? streakInfo().cur
       : totalFiles;
   }
@@ -2016,9 +1991,10 @@ function refreshDashboard() {
       : '—';
   }
 
-  const exams = (
-    isSchool() ? getSchoolTests() : getSem5Exams()
-  ).filter(exam => exam.date >= localDate());
+  const exams = isStudent()
+    ? (isSchool() ? getSchoolTests() : getSem5Exams())
+        .filter(exam => exam.date >= localDate())
+    : upcomingRows().map(row => ({ subject: row.name, date: row.date }));
 
   const examAlert = $('examAlert');
   const nextCard = $('nextExamCard');
@@ -2040,14 +2016,16 @@ function refreshDashboard() {
         examAlert.style.display = 'block';
         examAlert.textContent = days === 0
           ? `⚠️ ${exams[0].subject} is TODAY. Good luck!`
-          : `⚠️ ${exams[0].subject} is in ${days} days — time to revise.`;
+          : `⚠️ ${exams[0].subject} is in ${days} days.`;
       } else {
         examAlert.style.display = 'none';
       }
     }
   } else {
     if (nextCard) {
-      nextCard.textContent = isSchool()
+      nextCard.textContent = !isStudent()
+        ? 'Nothing coming up. Add dated entries from the menu.'
+        : isSchool()
         ? 'No tests added yet — add them in Tests & Exams.'
         : 'No exams added yet — add them in Exam Routine.';
     }
@@ -2529,10 +2507,6 @@ const SCHOOL_TITLES = {
   selfroutine: [
     '⏱️ Study Routine',
     'A simple plan for school, homework, play and revision.'
-  ],
-  ai: [
-    '💡 Doubt Book',
-    'Write down anything you did not understand.'
   ]
 };
 
@@ -2541,7 +2515,28 @@ function applyAccountType() {
 
   $('userChip').textContent = school
     ? `Class ${currentUser.grade} · School student`
-    : 'College student';
+    : profile().label;
+
+  if (!isStudent()) {
+    const set = (selector, text) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = text;
+    };
+
+    set('#panel-credentials .section-title', '🪪 Documents');
+    set('#panel-selfroutine .section-title', '⏱️ Daily Routine');
+    set('#panel-selfroutine .section-desc', 'A starting plan for your week. Edit any slot to fit your day.');
+    set('#panel-goals .section-desc', 'Set a few small goals for today and keep your streak alive!');
+    $('goalInput').placeholder = 'e.g. Walk for 20 minutes';
+    $('todoInput').placeholder = 'e.g. Call the bank';
+    $('lblFiles').textContent = 'Day streak 🔥';
+    $('nextExamTitle').textContent = 'Coming up next';
+    $('attCard').style.display = 'none';
+
+    // Holiday box in Documents belongs to the academic calendar.
+    const holidayCard = $('holList')?.closest('.card');
+    if (holidayCard) holidayCard.querySelector('b').textContent = 'Holidays';
+  }
 
   if (!school) return;
 
@@ -2560,7 +2555,6 @@ function applyAccountType() {
 
   if ($('lblFiles')) $('lblFiles').textContent = 'Day streak 🔥';
   if ($('nextExamTitle')) $('nextExamTitle').textContent = 'Next test';
-  if ($('aiTiles')) $('aiTiles').style.display = 'none';
 }
 
 const SCHOOL_QUOTES = [
@@ -2595,7 +2589,7 @@ async function boot(me) {
 
   credentialSlots = isSchool()
     ? credentialSlotsSchool
-    : credentialSlotsCollege;
+    : isStudent() ? credentialSlotsCollege : profile().docs;
 
   $('login-screen').style.display = 'none';
   $('app').style.display = 'block';
@@ -2627,14 +2621,16 @@ async function boot(me) {
   renderTasks();
   initAttendanceForm();
   buildPlacementTabs();
-  renderDoubts();
+  renderChat();
+  buildModulePanels();
   renderYtHistory();
 
   if (isSchool()) {
     buildQuizTabs();
     renderSchoolTests();
-    renderGoals();
   }
+
+  renderGoals();
 
   applyAccountType();
   showPanel('dashboard');
@@ -2643,6 +2639,10 @@ async function boot(me) {
 /* ---------- CHECK EXISTING SESSION ---------- */
 
 document.addEventListener('DOMContentLoaded', async () => {
+  $('accountType').innerHTML = '<option value="">Choose…</option>' +
+    Object.entries(PROFESSIONS)
+      .map(([id, p]) => `<option value="${id}">${p.label}</option>`)
+      .join('');
   try {
     const me = await api('GET', '/api/me');
     await boot(me);

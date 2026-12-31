@@ -1,11 +1,13 @@
 
-const CACHE_NAME = "aurora-student-hub-v1";
+const CACHE_NAME = "aurora-student-hub-v2";
 
 const STATIC_FILES = [
   "/",
   "/index.html",
   "/style.css",
   "/script.js",
+  "/professions.js",
+  "/chatbot.js",
   "/manifest.json"
 ];
 

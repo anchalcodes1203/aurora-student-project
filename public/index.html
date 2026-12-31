@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +10,7 @@
 <link rel="manifest" href="/manifest.json">
 
 <meta name="theme-color" content="#7655d9">
-<meta name="description" content="Aurora Student Hub — manage studies, assignments, attendance, exams and placement preparation.">
+<meta name="description" content="Aurora Student Hub — daily planner for students and working people.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
@@ -36,15 +35,25 @@
 
       <div id="signupTop" style="display:none;">
         <div class="field">
-          <label>I am a</label>
-          <div class="type-pick">
-            <button type="button" class="type-btn active" id="typeCollege" onclick="setAccountType('college')">
-              <span>🎓</span>College student
-            </button>
-            <button type="button" class="type-btn" id="typeSchool" onclick="setAccountType('school')">
-              <span>🎒</span>School student
-            </button>
-          </div>
+          <label for="accountType">I am a</label>
+          <select id="accountType" onchange="if (window.setAccountType) setAccountType(this.value)">
+  <option value="school">🎒 School student</option>
+  <option value="college">🎓 College student</option>
+  <option value="teacher">👩‍🏫 Teacher</option>
+  <option value="doctor">🩺 Doctor</option>
+  <option value="nurse">💉 Nurse</option>
+  <option value="employee">💼 Office / company employee</option>
+  <option value="engineer">💻 Engineer / IT</option>
+  <option value="lawyer">⚖️ Lawyer</option>
+  <option value="business">🏪 Business owner</option>
+  <option value="farmer">🌾 Farmer</option>
+  <option value="homemaker">🏡 Homemaker</option>
+  <option value="police">🛡️ Police / Defence</option>
+  <option value="driver">🚕 Driver / Delivery</option>
+  <option value="freelancer">🎨 Freelancer / Creator</option>
+  <option value="retired">🌅 Retired</option>
+  <option value="other">✨ Other</option>
+</select>
         </div>
       </div>
 
@@ -208,7 +217,7 @@
           <div class="lbl" id="lblFiles">Files stored</div>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card" id="attCard">
           <div class="num" id="statAtt">—</div>
           <div class="lbl">Overall attendance</div>
         </div>
@@ -383,37 +392,22 @@
     </section>
 
     <section class="panel" id="panel-ai">
-      <h2 class="section-title">🤖 AI doubt help</h2>
-      <p class="section-desc">These tools live on their own sites, so they open in a new tab — jot your doubt below first if it helps you think it through.</p>
-
-      <div class="ai-grid" id="aiTiles">
-        <a class="ai-tile" href="https://chat.openai.com" target="_blank" rel="noopener noreferrer">
-          <div class="dot" style="background:#10a37f;"></div>
-          <b>ChatGPT</b>
-          <small>chat.openai.com</small>
-        </a>
-
-        <a class="ai-tile" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">
-          <div class="dot" style="background:#4285f4;"></div>
-          <b>Gemini</b>
-          <small>gemini.google.com</small>
-        </a>
-
-        <a class="ai-tile" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
-          <div class="dot" style="background:#da7756;"></div>
-          <b>Claude</b>
-          <small>claude.ai</small>
-        </a>
-      </div>
+      <h2 class="section-title">🤖 Aurora Bot</h2>
+      <p class="section-desc">Your built-in helper for tasks, goals, routine, saved entries and quick maths.</p>
 
       <div class="card">
-        <label style="font-size:13.5px;color:var(--muted);display:block;margin-bottom:8px;">
-          Scratch your doubt down (saved on this device only)
-        </label>
-
-        <textarea id="doubtBox" placeholder="Type the question you want to ask..."></textarea>
-        <button class="btn-mini" style="margin-top:10px;" onclick="saveDoubt()">Save note</button>
-        <ul class="file-list" id="doubtList" style="margin-top:14px;"></ul>
+        <div class="chat-box" id="chatBox" aria-live="polite"></div>
+        <div class="tab-row">
+          <button class="tab-btn" onclick="sendChat('help')">Help</button>
+          <button class="tab-btn" onclick="sendChat('my tasks')">My tasks</button>
+          <button class="tab-btn" onclick="sendChat('today\'s routine')">Today's routine</button>
+          <button class="tab-btn" onclick="sendChat('tip')">Tip</button>
+          <button class="tab-btn" onclick="clearChat()">Clear chat</button>
+        </div>
+        <div class="todo-row">
+          <input type="text" id="chatInput" maxlength="500" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn-mini" onclick="sendChat()">Send</button>
+        </div>
       </div>
     </section>
 
@@ -510,7 +504,10 @@
 </div>
 </div>
 
+<script src="/professions.js"></script>
+<script src="/chatbot.js"></script>
 <script src="/script.js"></script>
+<script src="/account.js"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

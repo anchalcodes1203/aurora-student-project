@@ -136,7 +136,7 @@ function renderStudents(students) {
   if (!students.length) {
     table.innerHTML = `
       <tr>
-        <td colspan="7">No students registered yet.</td>
+        <td colspan="7">No users registered yet.</td>
       </tr>
     `;
     return;

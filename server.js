@@ -34,6 +34,13 @@ if (!SECRET) {
   console.warn('No JWT_SECRET set - using a temporary one.');
 }
 
+// Keep in step with PROFESSIONS in public/professions.js
+const PROFESSIONS = [
+  'school', 'college', 'teacher', 'doctor', 'nurse', 'employee', 'engineer',
+  'lawyer', 'business', 'farmer', 'homemaker', 'police', 'driver',
+  'freelancer', 'retired', 'other'
+];
+
 /* DATABASE */
 
 const db = new Database(
@@ -266,6 +273,7 @@ const forgotLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many reset requests. Try again in a few minutes.' }
 });
+require('./account-routes')(app, { db, SECRET, PROD, COOKIE, PROFESSIONS });
 
 /* STUDENT AUTHENTICATION */
 
@@ -337,15 +345,11 @@ app.post('/api/auth', authLimiter, async (req, res) => {
 
     if (mode === 'signup') {
       const accountType =
-        b.accountType === 'school'
-          ? 'school'
-          : b.accountType === 'college'
-            ? 'college'
-            : null;
+        PROFESSIONS.includes(b.accountType) ? b.accountType : null;
 
       if (!accountType) {
         return res.status(400).json({
-          error: 'Choose School student or College student.'
+          error: 'Choose who you are from the list.'
         });
       }
 
@@ -566,6 +570,10 @@ app.post('/api/reset', forgotLimiter, async (req, res) => {
 });
 
 /* STUDENT SESSION AND DATA */
+
+app.get('/api/me', requireAuth, (req, res) => {
+  res.json(publicUser(req.user));
+});
 
 app.post('/api/logout', (req, res) => {
   res.clearCookie(COOKIE, {
